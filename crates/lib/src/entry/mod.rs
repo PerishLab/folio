@@ -1,9 +1,9 @@
+mod contract;
 mod mutate;
 mod store;
 mod tags;
-mod types;
 
-pub use types::{Amend, Draft, Entry, Listed, Listing, Migrate, Tags};
+pub use contract::{Amend, Draft, Entry, Listed, Listing, Migrate, Tags};
 
 use crate::{Error, Patch};
 use keel::{Graph, atom::Kind, bond, spec::Spec};
