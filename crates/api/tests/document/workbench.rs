@@ -45,7 +45,7 @@ async fn scopes() {
 }
 
 #[tokio::test]
-async fn crossapp() {
+async fn applications() {
     let root = tempfile::tempdir().unwrap();
     let keys = Keys::new();
     let catalog = Catalog::themes().extend(vec!["santi".into()]).unwrap();

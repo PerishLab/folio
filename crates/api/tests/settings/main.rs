@@ -1,7 +1,7 @@
 #[path = "../support/mod.rs"]
 mod support;
 
-mod legacy;
+mod transition;
 
 use axum::http::StatusCode;
 use folio::{Catalog, Decision, Runtime};

@@ -1,4 +1,4 @@
-use crate::{App, Caller, Failure, Strict, document, failure};
+use crate::{App, Authenticated, Caller, Failure, document, failure};
 use axum::{
     Json,
     body::Bytes,
@@ -14,7 +14,7 @@ use std::sync::Arc;
 
 #[derive(Default, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Delete {
+struct Deletion {
     revision: Option<String>,
 }
 
@@ -39,50 +39,54 @@ impl FromRequestParts<Arc<App>> for Target {
         let Path(id) = Path::<String>::from_request_parts(parts, state)
             .await
             .map_err(|_| (StatusCode::BAD_REQUEST, Json(json!({"error":"invalid"}))))?;
-        let Query(delete) = Query::<Delete>::from_request_parts(parts, state)
+        let Query(deletion) = Query::<Deletion>::from_request_parts(parts, state)
             .await
             .map_err(|_| (StatusCode::BAD_REQUEST, Json(json!({"error":"invalid"}))))?;
         Ok(Self {
             id,
-            revision: delete.revision,
+            revision: deletion.revision,
         })
     }
 }
 
 pub(super) fn tags() -> MethodRouter<Arc<App>> {
-    get(|State(app): State<Arc<App>>, Strict(identity): Strict| async move {
-        app.tags(identity).await
-    })
-    .patch(
-        |State(app): State<Arc<App>>, Strict(identity): Strict, Json(input): Json<Amend>| async move {
-            app.retag(identity, input).await
+    get(
+        |State(app): State<Arc<App>>, Authenticated(identity): Authenticated| async move {
+            app.tags(identity).await
         },
+    )
+    .patch(
+        |State(app): State<Arc<App>>,
+         Authenticated(identity): Authenticated,
+         Json(input): Json<Amend>| async move { app.retag(identity, input).await },
     )
     .layer(middleware::map_response(document::cache))
 }
 
 pub(super) fn collection() -> MethodRouter<Arc<App>> {
-    get(|State(app): State<Arc<App>>, Strict(identity): Strict| async move {
-        app.entries(identity).await
-    })
-    .post(
-        |State(app): State<Arc<App>>, Strict(identity): Strict, Json(draft): Json<Draft>| async move {
-            app.insert(identity, draft).await
+    get(
+        |State(app): State<Arc<App>>, Authenticated(identity): Authenticated| async move {
+            app.entries(identity).await
         },
+    )
+    .post(
+        |State(app): State<Arc<App>>,
+         Authenticated(identity): Authenticated,
+         Json(draft): Json<Draft>| async move { app.insert(identity, draft).await },
     )
     .layer(middleware::map_response(document::cache))
 }
 
 pub(super) fn item() -> MethodRouter<Arc<App>> {
     get(
-        |State(app): State<Arc<App>>, Path(id): Path<String>, Strict(identity): Strict| async move {
+        |State(app): State<Arc<App>>, Path(id): Path<String>, Authenticated(identity): Authenticated| async move {
             app.entry(identity, id).await
         },
     )
     .patch(
         |State(app): State<Arc<App>>,
          Path(id): Path<String>,
-         Strict(identity): Strict,
+         Authenticated(identity): Authenticated,
          Json(input): Json<Amend>| async move { app.amend(identity, id, input).await },
     )
     .delete(
@@ -97,7 +101,7 @@ pub(super) fn migrate() -> MethodRouter<Arc<App>> {
     post(
         |State(app): State<Arc<App>>,
          Path(id): Path<String>,
-         Strict(identity): Strict,
+         Authenticated(identity): Authenticated,
          Json(input): Json<Migrate>| async move { app.upgrade(identity, id, input).await },
     )
     .layer(middleware::map_response(document::cache))

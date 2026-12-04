@@ -57,7 +57,7 @@ export type Scopes = {
 	definitions: Summary[];
 };
 export type Change = {
-	op: "set" | "reset";
+	"op": "set" | "reset";
 	scope: { kind: "shared" } | { kind: "app"; name: string };
 	name: string;
 	value?: string;

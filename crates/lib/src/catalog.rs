@@ -5,7 +5,7 @@ use serde::Serialize;
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-pub struct Context<'a> {
+pub struct Evaluation<'a> {
     pub identity: &'a Identity,
     pub app: Option<&'a str>,
     pub values: &'a Value,
@@ -46,7 +46,7 @@ pub struct Decision {
     pub readonly: bool,
 }
 
-type Policy = Arc<dyn Fn(&Context<'_>, &Definition) -> Decision + Send + Sync>;
+type Policy = Arc<dyn Fn(&Evaluation<'_>, &Definition) -> Decision + Send + Sync>;
 
 pub struct Catalog {
     pub(crate) definitions: Vec<Definition>,
@@ -145,7 +145,7 @@ impl Catalog {
 
     pub fn policy(
         mut self,
-        policy: impl Fn(&Context<'_>, &Definition) -> Decision + Send + Sync + 'static,
+        policy: impl Fn(&Evaluation<'_>, &Definition) -> Decision + Send + Sync + 'static,
     ) -> Self {
         self.policy = Arc::new(policy);
         self
@@ -167,7 +167,7 @@ impl Catalog {
 
     pub(crate) fn decide(
         &self,
-        context: &Context<'_>,
+        context: &Evaluation<'_>,
         definition: &Definition,
     ) -> Result<Decision, Error> {
         self.app(context.app)?;

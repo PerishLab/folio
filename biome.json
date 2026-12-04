@@ -14,6 +14,11 @@
 	"formatter": {
 		"enabled": true
 	},
+	"javascript": {
+		"formatter": {
+			"quoteProperties": "preserve"
+		}
+	},
 	"linter": {
 		"enabled": true,
 		"rules": {

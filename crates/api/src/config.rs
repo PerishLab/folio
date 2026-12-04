@@ -7,7 +7,8 @@ use std::path::{Path, PathBuf};
 pub struct Locus {
     pub endpoint: String,
     pub key: String,
-    pub keyfile: String,
+    #[cascade(name = "keyfile")]
+    pub file: String,
     pub producer: String,
     pub buffer: String,
     pub origins: String,
@@ -21,7 +22,7 @@ impl Default for Locus {
         Self {
             endpoint: String::new(),
             key: String::new(),
-            keyfile: String::new(),
+            file: String::new(),
             producer: "folio-web".into(),
             buffer: "locus-relay".into(),
             origins: String::new(),
@@ -38,7 +39,7 @@ impl fmt::Debug for Locus {
             .debug_struct("Locus")
             .field("endpoint", &self.endpoint)
             .field("key", &"[redacted]")
-            .field("keyfile", &self.keyfile)
+            .field("keyfile", &self.file)
             .field("producer", &self.producer)
             .field("buffer", &self.buffer)
             .field("origins", &self.origins)
@@ -163,7 +164,7 @@ fn secret(locus: &Locus, root: &Path) -> Result<String, String> {
     if !direct.is_empty() {
         return Ok(direct.to_owned());
     }
-    let file = locus.keyfile.trim();
+    let file = locus.file.trim();
     if file.is_empty() {
         return Err("locus key or keyfile is required".into());
     }

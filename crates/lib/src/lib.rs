@@ -11,7 +11,7 @@ mod schema;
 mod view;
 
 pub use auth::{Auth, Identity};
-pub use catalog::{Catalog, Context, Decision, Definition, Scopes, Slot, Summary};
+pub use catalog::{Catalog, Decision, Definition, Evaluation, Scopes, Slot, Summary};
 pub use change::{Change, Patch, Scope, Write};
 pub use entry::{Amend, Draft, Entry, Listed, Listing, Migrate, Tags};
 pub use error::Error;
