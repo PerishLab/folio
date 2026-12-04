@@ -156,8 +156,8 @@ async fn config() {
         ),
     )
     .unwrap();
-    let fromfile = Settings::from(root.path(), &|_| None).unwrap();
-    assert!(fromfile.relay(root.path()).unwrap().is_some());
+    let settings = Settings::from(root.path(), &|_| None).unwrap();
+    assert!(settings.relay(root.path()).unwrap().is_some());
 }
 
 type Log = Arc<Mutex<Vec<(String, String, String)>>>;

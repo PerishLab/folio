@@ -39,9 +39,9 @@ impl FromRequestParts<Arc<App>> for Caller {
     }
 }
 
-struct Strict(Identity);
+struct Authenticated(Identity);
 
-impl FromRequestParts<Arc<App>> for Strict {
+impl FromRequestParts<Arc<App>> for Authenticated {
     type Rejection = Failure;
 
     async fn from_request_parts(

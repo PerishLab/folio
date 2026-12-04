@@ -1,10 +1,10 @@
 mod manage;
+mod records;
 mod seed;
 mod status;
-mod types;
 
+pub use records::{Brief, Create, Detail, Edition, Fault, Publish, Status, Template, Templates};
 pub(crate) use seed::{COLLECTION, EDITION, compile, seed, stock, verify};
-pub use types::{Brief, Create, Detail, Edition, Fault, Publish, Status, Template, Templates};
 
 use crate::{Error, Identity, Runtime};
 use keel::{Op, Row, form};

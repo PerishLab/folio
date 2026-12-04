@@ -55,10 +55,10 @@ export function claim(result: Record<string, unknown>): {
 } {
 	const token = text(result.access_token);
 	const seconds = result.expires_in;
-	const oktype = result.token_type === "Bearer" && Boolean(token);
-	const oktime =
+	const bearer = result.token_type === "Bearer" && Boolean(token);
+	const positive =
 		typeof seconds === "number" && Number.isFinite(seconds) && seconds > 0;
-	if (!oktype || !oktime || !token) {
+	if (!bearer || !positive || !token) {
 		locus.warn("callback claim invalid");
 		tally("claim.invalid");
 		throw new Refusal("暂时无法完成身份确认。");

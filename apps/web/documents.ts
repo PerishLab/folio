@@ -28,8 +28,8 @@ export type Draft = {
 };
 
 export type Operation =
-	| { op: "set"; path: string; value: Json }
-	| { op: "remove"; path: string };
+	| { "op": "set"; path: string; value: Json }
+	| { "op": "remove"; path: string };
 
 export type Options = {
 	access: () => string | undefined;

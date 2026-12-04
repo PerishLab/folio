@@ -16,8 +16,8 @@ export type { Client, Document, Json, Reply, Snapshot };
 export type Tag = { label: string; color?: string };
 export type Entry = { slug: string; label: string; color: string };
 export type Operation =
-	| { op: "set"; path: string; value: Tag }
-	| { op: "remove"; path: string };
+	| { "op": "set"; path: string; value: Tag }
+	| { "op": "remove"; path: string };
 export type Options = {
 	access: () => string | undefined;
 	fetcher?: typeof fetch;

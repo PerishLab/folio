@@ -1,4 +1,4 @@
-use crate::{App, Failure, Strict, document, failure};
+use crate::{App, Authenticated, Failure, document, failure};
 use axum::{
     Json,
     extract::{Path, State},
@@ -10,19 +10,23 @@ use folio::{Create, Detail, Edition, Identity, Publish, Status, Templates};
 use std::sync::Arc;
 
 pub(super) fn collection() -> MethodRouter<Arc<App>> {
-    get(|State(app): State<Arc<App>>, Strict(identity): Strict| async move {
-        app.templates(identity).await
-    })
-    .post(
-        |State(app): State<Arc<App>>, Strict(identity): Strict, Json(input): Json<Create>| async move {
-            app.register(identity, input).await
+    get(
+        |State(app): State<Arc<App>>, Authenticated(identity): Authenticated| async move {
+            app.templates(identity).await
         },
+    )
+    .post(
+        |State(app): State<Arc<App>>,
+         Authenticated(identity): Authenticated,
+         Json(input): Json<Create>| async move { app.register(identity, input).await },
     )
 }
 
 pub(super) fn item() -> MethodRouter<Arc<App>> {
     get(
-        |State(app): State<Arc<App>>, Path(name): Path<String>, Strict(identity): Strict| async move {
+        |State(app): State<Arc<App>>,
+         Path(name): Path<String>,
+         Authenticated(identity): Authenticated| async move {
             app.template(identity, name).await
         },
     )
@@ -32,7 +36,7 @@ pub(super) fn editions() -> MethodRouter<Arc<App>> {
     post(
         |State(app): State<Arc<App>>,
          Path(name): Path<String>,
-         Strict(identity): Strict,
+         Authenticated(identity): Authenticated,
          Json(input): Json<Publish>| async move { app.release(identity, name, input).await },
     )
 }
@@ -41,15 +45,17 @@ pub(super) fn edition() -> MethodRouter<Arc<App>> {
     get(
         |State(app): State<Arc<App>>,
          Path((name, number)): Path<(String, i64)>,
-         Strict(identity): Strict| async move { app.edition(identity, name, number).await },
+         Authenticated(identity): Authenticated| async move {
+            app.edition(identity, name, number).await
+        },
     )
 }
 
 pub(super) fn status() -> MethodRouter<Arc<App>> {
     get(
-        |State(app): State<Arc<App>>, Path(name): Path<String>, Strict(identity): Strict| async move {
-            app.report(identity, name).await
-        },
+        |State(app): State<Arc<App>>,
+         Path(name): Path<String>,
+         Authenticated(identity): Authenticated| async move { app.report(identity, name).await },
     )
     .layer(middleware::map_response(document::cache))
 }

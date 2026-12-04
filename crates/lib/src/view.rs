@@ -1,4 +1,4 @@
-use crate::{Context, Error, Identity, Runtime};
+use crate::{Error, Evaluation, Identity, Runtime};
 use radicula_document::Value;
 use serde::{Serialize, Serializer, ser::SerializeMap};
 
@@ -141,7 +141,7 @@ impl Runtime {
         body: &Value,
         device: Device,
     ) -> Result<View, Error> {
-        let context = Context {
+        let context = Evaluation {
             identity,
             app,
             values: body,

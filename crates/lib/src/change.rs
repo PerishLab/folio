@@ -1,4 +1,4 @@
-use crate::{Catalog, Context, Error};
+use crate::{Catalog, Error, Evaluation};
 use radicula_document::{Document, Operation, Path, Presence, Value};
 use serde::{Deserialize, Serialize};
 
@@ -80,7 +80,7 @@ impl Change {
     ) -> Result<(), Error> {
         let (scope, name) = self.target();
         let definition = catalog.definition(name)?;
-        let context = Context {
+        let context = Evaluation {
             identity,
             app: scope.app(),
             values: body.root(),
